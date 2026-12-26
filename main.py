@@ -3,16 +3,16 @@ import pandas as pd
 import seaborn as sns
 
 FILE = "./2025-2021.xlsx"
-YEARS = ["2025", "2024", "2023", "2022", "2021"]   # порядок столбцов в файле
+YEARS = ["2025", "2024", "2023", "2022", "2021"]
 
 
 # ---------- 1. Загрузка и очистка ----------
 def load(sheet):
     df = pd.read_excel(FILE, sheet_name=sheet)
-    df.index = df.iloc[:, 0].astype(str).str.strip()         # названия строк
+    df.index = df.iloc[:, 0].astype(str).str.strip()
     text = df.iloc[:, 2:].astype(str)
-    text = text.replace(r"[\s\xa0)]", "", regex=True)        # убираем пробелы и ")"
-    text = text.replace({r"\(": "-", ",": "."}, regex=True)  # "(5" -> "-5", "1,5" -> "1.5"
+    text = text.replace(r"[\s\xa0)]", "", regex=True)
+    text = text.replace({r"\(": "-", ",": "."}, regex=True)
     return text.apply(pd.to_numeric, errors="coerce")
 
 
@@ -37,7 +37,6 @@ def average_values(name):
 
 # ---------- 2. Исходные статьи ----------
 cash = year_values(balance, "Денежные средства и денежные эквиваленты")
-# краткосрочные вложения: строка между итогами разделов I и II
 names = balance.index.tolist()
 start = names.index("Итого по разделу I")
 end = names.index("Итого по разделу II")
@@ -146,10 +145,10 @@ for title, table in results.items():
     print((table.diff() / table.shift().abs() * 100).iloc[1:].T.round(1))
 
     if title in ["Структура баланса, %", "Группы активов", "Прибыль"]:
-        table.plot(kind="bar", figsize=(12, 5), rot=0)       # столбцы
+        table.plot(kind="bar", figsize=(12, 5), rot=0)
     else:
         plt.figure(figsize=(10, 5))
-        sns.lineplot(data=table, markers=True, dashes=False)  # линии
+        sns.lineplot(data=table, markers=True, dashes=False)
     plt.title(title)
     plt.legend(bbox_to_anchor=(1, 1))
     plt.tight_layout()
